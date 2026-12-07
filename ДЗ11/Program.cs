@@ -1,137 +1,161 @@
-﻿namespace HW11
+﻿namespace hw_11
 {
     internal class Program
     {
         static void Main(string[] args)
         {
-            Console.WriteLine("--- Задача 4 ---");
-            Task4();
+            MyList<int> numbers = new MyList<int>();
 
-            Console.WriteLine("--- Задача 5 ---");
-            Task5();
+            numbers.Add(10);
+            numbers.Add(20);
+            numbers.Add(30);
 
-            Console.WriteLine("--- Задача 6 ---");
-            Task6();
+            Console.WriteLine("Количество элементов: " + numbers.Size);
+            Console.WriteLine("Вместимость: " + numbers.Capacity);
 
-            Console.WriteLine("--- Задача 7 ---");
-            Task7();
-        }
+            Console.WriteLine("Первый элемент: " + numbers[0]);
 
-        static void Task4()
-        {
-            GameTimer timer = new GameTimer(3);
-            timer.TimeUp += () => Console.WriteLine("Время вышло!");
+           
+            numbers[0] = 100;
 
-            timer.Tick();
-            timer.Tick();
-            timer.Tick();
-        }
+           
+            numbers.Erase(1);
 
-        static void Task5()
-        {
-            Weapon weapon = new Weapon();
+            Console.WriteLine("После удаления:");
 
-            weapon.DamageModifier = dmg => dmg * 2;
-            Console.WriteLine(weapon.Attack(10)); // 20
-
-            weapon.DamageModifier = dmg => dmg + 5;
-            Console.WriteLine(weapon.Attack(10)); // 15
-        }
-
-        static void Task6()
-        {
-            Monster goblin = new Monster("Гоблин", 30);
-
-            goblin.Died += name => Console.WriteLine($"[Лог] Монстр {name} убит");
-            goblin.Died += name => Console.WriteLine($"[Опыт] +50 за {name}");
-
-            goblin.TakeDamage(15);
-            goblin.TakeDamage(20);
-        }
-
-        static List<int> Filter(List<int> numbers, Predicate<int> condition)
-        {
-            List<int> result = new List<int>();
-            foreach (int n in numbers)
+            for (int i = 0; i < numbers.Size; i++)
             {
-                if (condition(n))
+                Console.WriteLine(numbers[i]);
+            }
+
+            Console.WriteLine("Количество элементов: " + numbers.Size);
+            Console.WriteLine("Вместимость: " + numbers.Capacity);
+        }
+        public class MyList<T>
+        {
+            
+            private T[] _buffer;
+
+            
+            private int _size;
+
+            
+            private int _capacity;
+
+
+          
+            public MyList()
+            {
+                _capacity = 4;
+                _size = 0;
+                _buffer = new T[_capacity];
+            }
+
+
+            
+            public MyList(int cap)
+            {
+                if (cap < 0)
+                    throw new ArgumentOutOfRangeException(nameof(cap));
+
+                _capacity = cap;
+                _size = 0;
+                _buffer = new T[_capacity];
+            }
+
+
+            
+            public int Size
+            {
+                get
                 {
-                    result.Add(n);
+                    return _size;
                 }
             }
-            return result;
-        }
 
-        static void Task7()
-        {
-            List<int> numbers = new List<int> { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 };
 
-            List<int> even = Filter(numbers, x => x % 2 == 0);
-            Console.WriteLine("Чётные: " + string.Join(", ", even));
-
-            List<int> greaterThanFive = Filter(numbers, x => x > 5);
-            Console.WriteLine("Больше 5: " + string.Join(", ", greaterThanFive));
-        }
-    }
-
-    public class GameTimer
-    {
-        private int seconds;
-
-        public event Action? TimeUp;
-
-        public GameTimer(int seconds)
-        {
-            this.seconds = seconds;
-        }
-
-        public void Tick()
-        {
-            seconds--;
-            if (seconds == 0)
+            
+            public int Capacity
             {
-                TimeUp?.Invoke();
+                get
+                {
+                    return _capacity;
+                }
+
+                set
+                {
+                    if (value < _size || value < 0)
+                        throw new ArgumentOutOfRangeException(nameof(value));
+
+                    T[] newBuffer = new T[value];
+
+                    Array.Copy(_buffer, newBuffer, _size);
+
+                    _buffer = newBuffer;
+                    _capacity = value;
+                }
             }
-        }
-    }
 
-    public class Weapon
-    {
-        public Func<int, int>? DamageModifier;
 
-        public int Attack(int baseDamage)
-        {
-            if (DamageModifier != null)
+           
+            public void Add(T el)
             {
-                return DamageModifier(baseDamage);
+                
+                if (_size == _capacity)
+                {
+                   
+                    int newCapacity = _capacity == 0 ? 4 : _capacity * 2;
+
+                    Capacity = newCapacity;
+                }
+
+               
+                _buffer[_size] = el;
+
+               
+                _size++;
             }
-            return baseDamage;
-        }
-    }
 
-    public class Monster
-    {
-        public string Name;
-        public int HP;
 
-        public event Action<string>? Died;
-
-        public Monster(string name, int hp)
-        {
-            Name = name;
-            HP = hp;
-        }
-
-        public void TakeDamage(int damage)
-        {
-            if (HP == 0) return;
-
-            HP -= damage;
-            if (HP < 0) HP = 0;
-
-            if (HP == 0)
+            
+            public void Erase(int idx)
             {
-                Died?.Invoke(Name);
+                
+                if (idx < 0 || idx >= _size)
+                    throw new ArgumentOutOfRangeException(nameof(idx));
+
+                
+                for (int i = idx; i < _size - 1; i++)
+                {
+                    _buffer[i] = _buffer[i + 1];
+                }
+
+               
+                _buffer[_size - 1] = default;
+
+                
+                _size--;
+            }
+
+
+            
+            public T this[int index]
+            {
+                get
+                {
+                    if (index < 0 || index >= _size)
+                        throw new IndexOutOfRangeException();
+
+                    return _buffer[index];
+                }
+
+                set
+                {
+                    if (index < 0 || index >= _size)
+                        throw new IndexOutOfRangeException();
+
+                    _buffer[index] = value;
+                }
             }
         }
     }
